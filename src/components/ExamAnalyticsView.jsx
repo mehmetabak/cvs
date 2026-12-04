@@ -13,8 +13,9 @@ import {
   computeStrategicMedicalInsights,
   getDepartmentColor 
 } from '../utils/examAnalytics';
+import TranslateTree from './TranslateTree';
 
-const ExamAnalyticsView = ({ events = [], kurulName = 'Kurul Programı' }) => {
+const ExamAnalyticsView = ({ events = [], kurulName = 'Kurul Programı', language = 'tr' }) => {
   // Sınav Ayarları
   const [totalQuestions, setTotalQuestions] = useState(100);
   const [theoryWeight, setTheoryWeight] = useState(80);
@@ -130,11 +131,13 @@ const ExamAnalyticsView = ({ events = [], kurulName = 'Kurul Programı' }) => {
 
   if (!examResult || departments.length === 0) {
     return (
+      <TranslateTree language={language}>
       <div className="glass-panel rounded-xl p-10 text-center text-zinc-400 space-y-3">
         <BookOpen size={44} className="mx-auto text-zinc-600" />
         <h3 className="text-base font-bold text-zinc-200">Analiz edilecek ders bulunamadı</h3>
         <p className="text-xs text-zinc-500">Lütfen soldaki menüden bir kurul seçin veya ders programı yükleyin.</p>
       </div>
+      </TranslateTree>
     );
   }
 
@@ -150,6 +153,7 @@ const ExamAnalyticsView = ({ events = [], kurulName = 'Kurul Programı' }) => {
     .sort((a, b) => b.totalExamWeightPercent - a.totalExamWeightPercent);
 
   return (
+    <TranslateTree language={language}>
     <div className="space-y-6 animate-fade-in pb-12">
 
       {/* --- ÜST BİLGİ VE ANALİZ BAŞLIĞI --- */}
@@ -1028,6 +1032,7 @@ const ExamAnalyticsView = ({ events = [], kurulName = 'Kurul Programı' }) => {
       )}
 
     </div>
+    </TranslateTree>
   );
 };
 

@@ -22,6 +22,7 @@ Our goal is to eliminate the manual entry of classes and help students organize 
 - **Live Preview:** View your parsed schedule in a modern, dark-themed list before downloading.
 - **Drag & Drop Upload:** Drop an `.xlsx` or `.pdf` schedule onto the upload area, or choose it with the file picker.
 - **Custom Excel Mapping:** For unfamiliar spreadsheet layouts, select the header row and map date, time, topic, and instructor columns manually.
+- **Turkish and English UI:** Switch languages with the button in the page header; calendar dates and interface labels follow the selected language.
 - **Universal Compatibility:** The generated `.ics` files work seamlessly with **Apple Calendar (iOS/macOS)**, **Google Calendar**, and **Outlook**.
 
 ## 🛠️ Usage
@@ -32,7 +33,8 @@ Converting your schedule is incredibly simple:
 2.  **Process:** Click the **`İşle`** button to parse the file.
 3.  **Select Term:** Choose the specific "Kurul" (Committee/Term) you want to add to your calendar from the tabs provided.
 4.  **Review & Download:** Check the preview panel on the right. If everything looks good, click the **`İndir`** button to save the `.ics` file.
-5.  **Import:** Open the downloaded file on your phone or computer to add all events to your calendar instantly.
+5.  **Language (optional):** Use the **English / Turkish** button in the header to change the interface language.
+6.  **Import:** Open the downloaded file on your phone or computer to add all events to your calendar instantly.
 
 ## 💡 Upcoming Features & Enhancements
 
@@ -40,7 +42,7 @@ This project is under continuous development to support more university formats.
 
 - **Direct API Integration:** Sync directly with Google Calendar without downloading a file.
 - **Mobile App:** A native wrapper for iOS and Android.
-- **English UI Support:** Multi-language support for the user interface.
+- [x] **English UI Support:** Multi-language support for the user interface.
 
 Direct Google Calendar sync requires an OAuth client and consent flow; the mobile app also needs a separate platform project.
 

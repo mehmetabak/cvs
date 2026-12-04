@@ -12,8 +12,15 @@ import { parsePDFSchedule } from './utils/pdfParser';
 import { parseExcelScheduleData } from './utils/excelParser';
 import ExamAnalyticsView from './components/ExamAnalyticsView';
 import ModernCalendarView from './components/ModernCalendarView';
+import TranslateTree from './components/TranslateTree';
 
 const ScheduleToCalendar = () => {
+  const [language, setLanguage] = useState('tr');
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   // --- STATE (DURUM) YÖNETİMİ ---
   const [activeView, setActiveView] = useState('calendar'); // 'calendar' | 'analytics'
   const [activeMode, setActiveMode] = useState('preset');
@@ -259,6 +266,7 @@ const ScheduleToCalendar = () => {
   }, [rawEvents]);
 
   return (
+    <TranslateTree language={language}>
     <div className="min-h-screen bg-[#09090b] text-zinc-100 p-3 sm:p-6 lg:p-10 font-sans selection:bg-amber-400 selection:text-zinc-950">
       <div className="max-w-7xl mx-auto space-y-6">
 
@@ -285,6 +293,14 @@ const ScheduleToCalendar = () => {
           </div>
 
           <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setLanguage(current => current === 'tr' ? 'en' : 'tr')}
+              className="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-semibold transition"
+              aria-label={language === 'tr' ? 'English' : 'Türkçe'}
+            >
+              {language === 'tr' ? 'English' : 'Türkçe'}
+            </button>
             <button
               onClick={() => setShowHelpModal(true)}
               className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-semibold transition"
@@ -767,12 +783,13 @@ const ScheduleToCalendar = () => {
               includeSelfStudy={includeSelfStudy}
               onDownloadICS={handleDownloadICS}
               stats={stats}
+              language={language}
             />
           </div>
 
         </main>
         ) : (
-          <ExamAnalyticsView events={rawEvents} kurulName={currentKurulName} />
+          <ExamAnalyticsView events={rawEvents} kurulName={currentKurulName} language={language} />
         )}
 
         {/* --- GOOGLE TAKVİM TEMİZLEME REHBERİ MODALI --- */}
@@ -909,6 +926,7 @@ const ScheduleToCalendar = () => {
 
       </div>
     </div>
+    </TranslateTree>
   );
 };
 

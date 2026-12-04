@@ -48,6 +48,25 @@ test('renders header, preset kurullar and switches to exam analytics view', () =
   fireEvent.click(agendaBtn);
 });
 
+test('switches the schedule interface between Turkish and English', () => {
+  render(<App />);
+
+  fireEvent.click(screen.getByRole('button', { name: 'English' }));
+
+  expect(screen.getByText('Course Schedule')).toBeInTheDocument();
+  expect(screen.getByText('Schedule & Calendar')).toBeInTheDocument();
+  expect(screen.getByText('Interactive Medical Calendar')).toBeInTheDocument();
+  expect(document.documentElement.lang).toBe('en');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Exam & Course Analysis' }));
+  expect(screen.getByText(/Theory question distribution/)).toBeInTheDocument();
+  expect(screen.getByText('Estimated grade simulator')).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Turkish' }));
+  expect(screen.getByText('Ders Programı')).toBeInTheDocument();
+  expect(document.documentElement.lang).toBe('tr');
+});
+
 test('accepts a dropped Excel schedule', () => {
   render(<App />);
   fireEvent.click(screen.getByText('Excel (.xlsx)'));
