@@ -21,6 +21,7 @@ Our goal is to eliminate the manual entry of classes and help students organize 
 - **Multi-Sheet Support:** Reads multiple sheets (Kurullar) from a single Excel file and allows you to select which specific term/committee you want to export.
 - **Live Preview:** View your parsed schedule in a modern, dark-themed list before downloading.
 - **Drag & Drop Upload:** Drop an `.xlsx` or `.pdf` schedule onto the upload area, or choose it with the file picker.
+- **Custom Excel Mapping:** For unfamiliar spreadsheet layouts, select the header row and map date, time, topic, and instructor columns manually.
 - **Universal Compatibility:** The generated `.ics` files work seamlessly with **Apple Calendar (iOS/macOS)**, **Google Calendar**, and **Outlook**.
 
 ## 🛠️ Usage
@@ -38,9 +39,10 @@ Converting your schedule is incredibly simple:
 This project is under continuous development to support more university formats. Here is our roadmap:
 
 - **Direct API Integration:** Sync directly with Google Calendar without downloading a file.
-- **Custom Mapping:** Interface to manually map columns if the Excel format differs.
 - **Mobile App:** A native wrapper for iOS and Android.
 - **English UI Support:** Multi-language support for the user interface.
+
+Direct Google Calendar sync requires an OAuth client and consent flow; the mobile app also needs a separate platform project.
 
 ## 🤝 Contributing
 
