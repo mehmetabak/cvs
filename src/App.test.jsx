@@ -48,3 +48,19 @@ test('renders header, preset kurullar and switches to exam analytics view', () =
   fireEvent.click(agendaBtn);
 });
 
+test('accepts a dropped Excel schedule', () => {
+  render(<App />);
+  fireEvent.click(screen.getByText('Excel (.xlsx)'));
+
+  const uploadLabel = screen.getByText(/Tıklayın veya dosyayı buraya bırakın/i).closest('label');
+  const file = new File(['workbook'], 'schedule.xlsx', {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  });
+  const dataTransfer = { files: [file], types: ['Files'] };
+
+  fireEvent.dragEnter(uploadLabel, { dataTransfer });
+  fireEvent.drop(uploadLabel, { dataTransfer });
+
+  expect(screen.getByText(/schedule\.xlsx/i)).toBeInTheDocument();
+});
+

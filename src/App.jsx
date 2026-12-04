@@ -5,7 +5,7 @@ import {
   Sparkles, Layers, FileSpreadsheet, FileText, 
   Bell, ChevronRight, X, Info, Trash2, RefreshCw, BarChart3
 } from 'lucide-react';
-import * as XLSX from 'xlsx';
+import * as XLSX from '@e965/xlsx';
 import { BAKIRCAY_KURULLAR_2026_2027 } from './data/kurullarData';
 import { generateICS, generateCancellationICS } from './utils/icsGenerator';
 import { parsePDFSchedule } from './utils/pdfParser';
@@ -22,6 +22,7 @@ const ScheduleToCalendar = () => {
 
   // Excel & PDF Yükleme State'leri
   const [uploadedFile, setUploadedFile] = useState(null);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
   const [workbookData, setWorkbookData] = useState(null);
   const [excelSheets, setExcelSheets] = useState([]);
   const [activeExcelSheet, setActiveExcelSheet] = useState('');
@@ -175,6 +176,15 @@ const ScheduleToCalendar = () => {
     setRawEvents([]);
     setError('');
     setSuccessMessage('');
+  };
+
+  const handleFileDrop = (event) => {
+    event.preventDefault();
+    setIsDraggingFile(false);
+    const droppedFiles = event.dataTransfer?.files;
+    if (droppedFiles?.length) {
+      handleFileSelect({ target: { files: droppedFiles } });
+    }
   };
 
   // DOSYA İŞLEME BUTONU
@@ -524,7 +534,22 @@ const ScheduleToCalendar = () => {
                     />
                     <label
                       htmlFor="schedule-upload"
-                      className="w-full text-center cursor-pointer bg-zinc-900/40 text-zinc-300 border border-dashed border-zinc-800 rounded-xl p-5 hover:bg-zinc-800/60 hover:border-amber-500/50 transition-all flex flex-col items-center justify-center gap-2"
+                      onDragEnter={(event) => {
+                        event.preventDefault();
+                        setIsDraggingFile(true);
+                      }}
+                      onDragOver={(event) => event.preventDefault()}
+                      onDragLeave={(event) => {
+                        if (!event.currentTarget.contains(event.relatedTarget)) {
+                          setIsDraggingFile(false);
+                        }
+                      }}
+                      onDrop={handleFileDrop}
+                      className={`w-full text-center cursor-pointer text-zinc-300 border border-dashed rounded-xl p-5 transition-all flex flex-col items-center justify-center gap-2 ${
+                        isDraggingFile
+                          ? 'bg-amber-500/10 border-amber-400'
+                          : 'bg-zinc-900/40 border-zinc-800 hover:bg-zinc-800/60 hover:border-amber-500/50'
+                      }`}
                     >
                       <Upload size={24} className="text-amber-400" />
                       <span className="font-medium text-xs sm:text-sm">

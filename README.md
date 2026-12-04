@@ -20,13 +20,14 @@ Our goal is to eliminate the manual entry of classes and help students organize 
   - **Clean Output:** Filters out lunch breaks ("Öğle Arası") and empty slots automatically.
 - **Multi-Sheet Support:** Reads multiple sheets (Kurullar) from a single Excel file and allows you to select which specific term/committee you want to export.
 - **Live Preview:** View your parsed schedule in a modern, dark-themed list before downloading.
+- **Drag & Drop Upload:** Drop an `.xlsx` or `.pdf` schedule onto the upload area, or choose it with the file picker.
 - **Universal Compatibility:** The generated `.ics` files work seamlessly with **Apple Calendar (iOS/macOS)**, **Google Calendar**, and **Outlook**.
 
 ## 🛠️ Usage
 
 Converting your schedule is incredibly simple:
 
-1.  **Upload File:** Click the upload area to select your university schedule (`.xlsx` format).
+1.  **Upload File:** Click the upload area or drop your university schedule (`.xlsx` or `.pdf`) there.
 2.  **Process:** Click the **`İşle`** button to parse the file.
 3.  **Select Term:** Choose the specific "Kurul" (Committee/Term) you want to add to your calendar from the tabs provided.
 4.  **Review & Download:** Check the preview panel on the right. If everything looks good, click the **`İndir`** button to save the `.ics` file.
@@ -36,7 +37,6 @@ Converting your schedule is incredibly simple:
 
 This project is under continuous development to support more university formats. Here is our roadmap:
 
-- **Drag & Drop Support:** Easier file uploading experience.
 - **Direct API Integration:** Sync directly with Google Calendar without downloading a file.
 - **Custom Mapping:** Interface to manually map columns if the Excel format differs.
 - **Mobile App:** A native wrapper for iOS and Android.
@@ -57,9 +57,14 @@ Contributions to this project are welcome! If you want to add support for a diff
 This project was brought to life with these amazing technologies:
 
 - **React:** For building the interactive user interface.
-- **SheetJS (xlsx):** For robust Excel file parsing and data extraction.
+- **`@e965/xlsx`:** For SheetJS-compatible Excel parsing with patched security dependencies.
 - **Tailwind CSS:** For the modern, responsive, and dark-mode styling.
+- **Vite:** For development and production builds.
 - **Lucide React:** For beautiful and consistent iconography.
+
+## Testing
+
+Run the unit tests with `npm test` and create a production build with `npm run build`.
 
 ## 📄 License
 
