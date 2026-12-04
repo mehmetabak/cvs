@@ -1,18 +1,26 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Calendar, Upload, BookOpen, 
   CheckCircle2, AlertTriangle, HelpCircle, 
   Sparkles, Layers, FileSpreadsheet, FileText, 
   Bell, ChevronRight, X, Info, Trash2, RefreshCw, BarChart3
 } from 'lucide-react';
-import * as XLSX from 'xlsx';
+import * as XLSX from '@e965/xlsx';
 import { BAKIRCAY_KURULLAR_2026_2027 } from './data/kurullarData';
 import { generateICS, generateCancellationICS } from './utils/icsGenerator';
 import { parsePDFSchedule } from './utils/pdfParser';
+import { parseExcelScheduleData } from './utils/excelParser';
 import ExamAnalyticsView from './components/ExamAnalyticsView';
 import ModernCalendarView from './components/ModernCalendarView';
+import TranslateTree from './components/TranslateTree';
 
 const ScheduleToCalendar = () => {
+  const [language, setLanguage] = useState('tr');
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   // --- STATE (DURUM) YÖNETİMİ ---
   const [activeView, setActiveView] = useState('calendar'); // 'calendar' | 'analytics'
   const [activeMode, setActiveMode] = useState('preset');
@@ -22,9 +30,22 @@ const ScheduleToCalendar = () => {
 
   // Excel & PDF Yükleme State'leri
   const [uploadedFile, setUploadedFile] = useState(null);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
   const [workbookData, setWorkbookData] = useState(null);
   const [excelSheets, setExcelSheets] = useState([]);
   const [activeExcelSheet, setActiveExcelSheet] = useState('');
+  const [customMappingEnabled, setCustomMappingEnabled] = useState(false);
+  const [customMapping, setCustomMapping] = useState({
+    headerRowIndex: '',
+    dateColumnIndex: '',
+    timeColumnIndex: '',
+    topicColumnIndex: '',
+    instructorColumnIndex: ''
+  });
+  const activeExcelRows = useMemo(() => {
+    const worksheet = workbookData?.Sheets[activeExcelSheet];
+    return worksheet ? XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' }) : [];
+  }, [workbookData, activeExcelSheet]);
 
   // Ham ve İşlenmiş Etkinlikler
   const [rawEvents, setRawEvents] = useState([]);
@@ -53,109 +74,23 @@ const ScheduleToCalendar = () => {
     }
   }, [activeMode, selectedPresetId]);
 
-  // 2. EXCEL AYRIŞTIRMA MANTIĞI
-  const parseExcelSchedule = useCallback((data, sheetName) => {
-    const events = [];
-    let headerRowIndex = -1;
-
-    for (let i = 0; i < data.length; i++) {
-      const row = data[i] || [];
-      const rowStr = row.join(' ').toLowerCase();
-      if (rowStr.includes('gün') && rowStr.includes('saat') && rowStr.includes('konu')) {
-        headerRowIndex = i;
-        break;
-      }
-    }
-
-    if (headerRowIndex === -1) {
-      setError('Excel formatı uyumsuz: "GÜN", "SAAT", "KONU" başlıkları bulunamadı.');
-      setRawEvents([]);
-      return;
-    }
-
-    const headers = data[headerRowIndex].map(h => h ? h.toString().trim().toUpperCase() : '');
-    const dateColumnIndex = headers.indexOf('GÜN');
-    const timeColumnIndex = headers.indexOf('SAAT');
-    const topicColumnIndex = headers.indexOf('KONU');
-    const instructorColumnIndex = headers.indexOf('ÖĞRETİM ÜYESİ');
-
-    if (dateColumnIndex === -1 || timeColumnIndex === -1 || topicColumnIndex === -1) {
-      setError('Excel formatı uyumsuz: Gerekli sütunlar (GÜN, SAAT, KONU) bulunamadı.');
-      setRawEvents([]);
-      return;
-    }
-
-    let currentDate = null;
-
-    for (let i = headerRowIndex + 1; i < data.length; i++) {
-      const row = data[i];
-      if (!row || row.length === 0) continue;
-
-      const cellDateValue = row[dateColumnIndex];
-      if (cellDateValue) {
-        if (typeof cellDateValue === 'number') {
-          const excelEpoch = new Date(1899, 11, 30);
-          currentDate = new Date(excelEpoch.getTime() + cellDateValue * 86400000);
-        } else {
-          const dateParts = cellDateValue.toString().split(/[./]/);
-          if (dateParts.length === 3) {
-            currentDate = new Date(dateParts[2], dateParts[1] - 1, dateParts[0]);
-          }
-        }
-      }
-
-      if (!currentDate || isNaN(currentDate.getTime())) continue;
-
-      const timeSlot = row[timeColumnIndex]?.toString() || '';
-      const topic = row[topicColumnIndex]?.toString().trim() || '';
-
-      if (!timeSlot || !topic || topic.toUpperCase().includes('ÖĞLE ARASI')) continue;
-
-      const timeMatch = timeSlot.match(/(\d{2}:\d{2})\s*[-–]\s*(\d{2}:\d{2})/);
-      if (!timeMatch) continue;
-
-      const [, startHour, startMinute, endHour, endMinute] = timeMatch;
-      const dayOfWeek = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'][currentDate.getDay()];
-      const instructor = (instructorColumnIndex !== -1 && row[instructorColumnIndex]) ? row[instructorColumnIndex].toString().trim() : '';
-
-      const isExam = /s[ıi]nav|vize|final|b[üu]t[üu]nleme/i.test(topic);
-      const isSelfStudy = /ba[gğ][ıi]ms[ıi]z/i.test(topic);
-      let group = 'TÜM';
-      if (/\b(G1|Grup 1)\b/i.test(topic)) group = 'G1';
-      else if (/\b(G2|Grup 2)\b/i.test(topic)) group = 'G2';
-
-      events.push({
-        id: `excel-${events.length + 1}`,
-        title: topic,
-        instructor: instructor,
-        type: isExam ? 'Sınav' : isSelfStudy ? 'Çalışma' : (topic.toLowerCase().includes('uygulama') ? 'U' : 'T'),
-        day: dayOfWeek,
-        date: currentDate.toISOString().split('T')[0],
-        startTime: `${startHour}:${startMinute}`,
-        endTime: `${endHour}:${endMinute}`,
-        group,
-        isExam,
-        isSelfStudy
-      });
-    }
-
-    setRawEvents(events);
-    if (events.length === 0) {
-      setError(`"${sheetName}" için ders bulunamadı veya format uyumsuz.`);
-    } else {
-      setSuccessMessage(`"${sheetName}" sayfasından ${events.length} ders başarıyla ayrıştırıldı.`);
-    }
-  }, []);
-
-  // EXCEL SAYFASI DEĞİŞTİĞİNDE
+  // Excel sayfası veya özel sütun eşlemesi değiştiğinde programı yeniden ayrıştır.
   useEffect(() => {
     if (activeMode === 'excel' && activeExcelSheet && workbookData) {
-      setError('');
       const worksheet = workbookData.Sheets[activeExcelSheet];
       const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
-      parseExcelSchedule(jsonData, activeExcelSheet);
+      const result = parseExcelScheduleData(
+        jsonData,
+        activeExcelSheet,
+        customMappingEnabled ? customMapping : null
+      );
+      setRawEvents(result.events);
+      setError(result.error);
+      if (!result.error) {
+        setSuccessMessage(`"${activeExcelSheet}" sayfasından ${result.events.length} ders başarıyla ayrıştırıldı.`);
+      }
     }
-  }, [activeMode, activeExcelSheet, workbookData, parseExcelSchedule]);
+  }, [activeMode, activeExcelSheet, workbookData, customMappingEnabled, customMapping]);
 
   // DOSYA SEÇİMİ
   const handleFileSelect = (event) => {
@@ -175,6 +110,15 @@ const ScheduleToCalendar = () => {
     setRawEvents([]);
     setError('');
     setSuccessMessage('');
+  };
+
+  const handleFileDrop = (event) => {
+    event.preventDefault();
+    setIsDraggingFile(false);
+    const droppedFiles = event.dataTransfer?.files;
+    if (droppedFiles?.length) {
+      handleFileSelect({ target: { files: droppedFiles } });
+    }
   };
 
   // DOSYA İŞLEME BUTONU
@@ -322,6 +266,7 @@ const ScheduleToCalendar = () => {
   }, [rawEvents]);
 
   return (
+    <TranslateTree language={language}>
     <div className="min-h-screen bg-[#09090b] text-zinc-100 p-3 sm:p-6 lg:p-10 font-sans selection:bg-amber-400 selection:text-zinc-950">
       <div className="max-w-7xl mx-auto space-y-6">
 
@@ -348,6 +293,14 @@ const ScheduleToCalendar = () => {
           </div>
 
           <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setLanguage(current => current === 'tr' ? 'en' : 'tr')}
+              className="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-semibold transition"
+              aria-label={language === 'tr' ? 'English' : 'Türkçe'}
+            >
+              {language === 'tr' ? 'English' : 'Türkçe'}
+            </button>
             <button
               onClick={() => setShowHelpModal(true)}
               className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-semibold transition"
@@ -524,7 +477,22 @@ const ScheduleToCalendar = () => {
                     />
                     <label
                       htmlFor="schedule-upload"
-                      className="w-full text-center cursor-pointer bg-zinc-900/40 text-zinc-300 border border-dashed border-zinc-800 rounded-xl p-5 hover:bg-zinc-800/60 hover:border-amber-500/50 transition-all flex flex-col items-center justify-center gap-2"
+                      onDragEnter={(event) => {
+                        event.preventDefault();
+                        setIsDraggingFile(true);
+                      }}
+                      onDragOver={(event) => event.preventDefault()}
+                      onDragLeave={(event) => {
+                        if (!event.currentTarget.contains(event.relatedTarget)) {
+                          setIsDraggingFile(false);
+                        }
+                      }}
+                      onDrop={handleFileDrop}
+                      className={`w-full text-center cursor-pointer text-zinc-300 border border-dashed rounded-xl p-5 transition-all flex flex-col items-center justify-center gap-2 ${
+                        isDraggingFile
+                          ? 'bg-amber-500/10 border-amber-400'
+                          : 'bg-zinc-900/40 border-zinc-800 hover:bg-zinc-800/60 hover:border-amber-500/50'
+                      }`}
                     >
                       <Upload size={24} className="text-amber-400" />
                       <span className="font-medium text-xs sm:text-sm">
@@ -555,7 +523,16 @@ const ScheduleToCalendar = () => {
                         {excelSheets.map(sheet => (
                           <button
                             key={sheet}
-                            onClick={() => setActiveExcelSheet(sheet)}
+                            onClick={() => {
+                              setActiveExcelSheet(sheet);
+                              setCustomMapping({
+                                headerRowIndex: '',
+                                dateColumnIndex: '',
+                                timeColumnIndex: '',
+                                topicColumnIndex: '',
+                                instructorColumnIndex: ''
+                              });
+                            }}
                             className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all border ${
                               activeExcelSheet === sheet
                                 ? 'bg-amber-400 text-zinc-950 border-amber-400 font-bold'
@@ -566,6 +543,75 @@ const ScheduleToCalendar = () => {
                           </button>
                         ))}
                       </div>
+                      <label className="flex items-center gap-2 pt-2 text-xs text-zinc-300">
+                        <input
+                          type="checkbox"
+                          checked={customMappingEnabled}
+                          onChange={(event) => {
+                            setCustomMappingEnabled(event.target.checked);
+                            setCustomMapping({
+                              headerRowIndex: '',
+                              dateColumnIndex: '',
+                              timeColumnIndex: '',
+                              topicColumnIndex: '',
+                              instructorColumnIndex: ''
+                            });
+                          }}
+                        />
+                        Sütunları elle eşleştir (özel Excel formatı)
+                      </label>
+                      {customMappingEnabled && (
+                        <div className="grid gap-2 rounded-lg border border-zinc-800 bg-zinc-950/60 p-3 sm:grid-cols-2">
+                          <label className="space-y-1 text-[11px] text-zinc-400">
+                            Başlık satırı
+                            <select
+                              className="w-full rounded-md border border-zinc-700 bg-zinc-900 p-2 text-xs text-zinc-200"
+                              value={customMapping.headerRowIndex}
+                              onChange={(event) => setCustomMapping({
+                                headerRowIndex: event.target.value,
+                                dateColumnIndex: '',
+                                timeColumnIndex: '',
+                                topicColumnIndex: '',
+                                instructorColumnIndex: ''
+                              })}
+                            >
+                              <option value="">Satır seçin</option>
+                              {activeExcelRows.slice(0, 100).map((row, index) => (
+                                <option key={index} value={index}>
+                                  {index + 1}: {row.filter(Boolean).join(' · ').slice(0, 80) || '(boş)'}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          {[
+                            ['dateColumnIndex', 'Tarih / gün', true],
+                            ['timeColumnIndex', 'Saat aralığı', true],
+                            ['topicColumnIndex', 'Ders / konu', true],
+                            ['instructorColumnIndex', 'Öğretim üyesi', false]
+                          ].map(([key, label, required]) => (
+                            <label key={key} className="space-y-1 text-[11px] text-zinc-400">
+                              {label}{required ? ' *' : ' (isteğe bağlı)'}
+                              <select
+                                className="w-full rounded-md border border-zinc-700 bg-zinc-900 p-2 text-xs text-zinc-200"
+                                value={customMapping[key]}
+                                disabled={customMapping.headerRowIndex === ''}
+                                onChange={(event) => setCustomMapping((current) => ({
+                                  ...current,
+                                  [key]: event.target.value
+                                }))}
+                              >
+                                <option value="">Sütun seçin</option>
+                                {(activeExcelRows[Number(customMapping.headerRowIndex)] || []).map((header, index) => (
+                                  <option key={index} value={index}>
+                                    {String(header || `Sütun ${index + 1}`).slice(0, 60)}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          ))}
+                          <p className="text-[10px] text-zinc-500 sm:col-span-2">Tarih, saat ve ders sütunları gereklidir.</p>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -737,12 +783,13 @@ const ScheduleToCalendar = () => {
               includeSelfStudy={includeSelfStudy}
               onDownloadICS={handleDownloadICS}
               stats={stats}
+              language={language}
             />
           </div>
 
         </main>
         ) : (
-          <ExamAnalyticsView events={rawEvents} kurulName={currentKurulName} />
+          <ExamAnalyticsView events={rawEvents} kurulName={currentKurulName} language={language} />
         )}
 
         {/* --- GOOGLE TAKVİM TEMİZLEME REHBERİ MODALI --- */}
@@ -879,6 +926,7 @@ const ScheduleToCalendar = () => {
 
       </div>
     </div>
+    </TranslateTree>
   );
 };
 

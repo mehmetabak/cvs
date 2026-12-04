@@ -6,6 +6,7 @@ import {
   Calendar as CalendarIcon
 } from 'lucide-react';
 import { extractDepartmentName, isDemoEvent } from '../utils/examAnalytics';
+import TranslateTree from './TranslateTree';
 
 // Tıp Fakültesi Standart Saat Aralıkları (Cuma öğleden sonra cuma namazı ve öğle tatili nedeniyle 14:00'te başlar)
 const STANDARD_TIME_SLOTS = [
@@ -33,7 +34,8 @@ const ModernCalendarView = ({
   selectedGroup = 'all',
   includeSelfStudy = true,
   onDownloadICS = () => {},
-  stats = null
+  stats = null,
+  language = 'tr'
 }) => {
   // Görünüm Modu: 'weekly' (Haftalık Tablo), 'daily' (Günlük Çizelge), 'monthly' (Aylık/Kurul Matrisi), 'agenda' (Ajanda)
   const [viewMode, setViewMode] = useState(() => {
@@ -51,6 +53,7 @@ const ModernCalendarView = ({
 
   // Detay Modal State
   const [selectedEventModal, setSelectedEventModal] = useState(null);
+  const dateLocale = language === 'en' ? 'en-US' : 'tr-TR';
 
   // İlk mevcut haftayı senkronize et
   useEffect(() => {
@@ -90,10 +93,10 @@ const ModernCalendarView = ({
     if (dates.length === 0) return `${activeWeekNum}. Hafta`;
     const first = new Date(dates[0]);
     const last = new Date(dates[dates.length - 1]);
-    const fStr = first.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
-    const lStr = last.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' });
+    const fStr = first.toLocaleDateString(dateLocale, { day: 'numeric', month: 'short' });
+    const lStr = last.toLocaleDateString(dateLocale, { day: 'numeric', month: 'short', year: 'numeric' });
     return `${fStr} – ${lStr}`;
-  }, [weekEvents, activeWeekNum]);
+  }, [weekEvents, activeWeekNum, dateLocale]);
 
   // Gün bazlı ders sayıları
   const dayStats = useMemo(() => {
@@ -187,6 +190,7 @@ const ModernCalendarView = ({
   }, [events]);
 
   return (
+    <TranslateTree language={language}>
     <div className="glass-panel rounded-xl p-4 sm:p-5 space-y-4">
       
       {/* --- ÜST KONTROL ŞERİDİ: ARAMA, GÖRÜNÜM SEÇİCİ & HAFTA NAVİGASYONU --- */}
@@ -386,7 +390,7 @@ const ModernCalendarView = ({
                   const dateStr = weekDayDates[day];
                   const count = dayStats[day] || 0;
                   const formattedDate = dateStr
-                    ? new Date(dateStr).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
+                    ? new Date(dateStr).toLocaleDateString(dateLocale, { day: 'numeric', month: 'short' })
                     : '';
 
                   return (
@@ -552,7 +556,7 @@ const ModernCalendarView = ({
               const dateStr = weekDayDates[day];
               const count = dayStats[day] || 0;
               const formattedDate = dateStr
-                ? new Date(dateStr).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
+                ? new Date(dateStr).toLocaleDateString(dateLocale, { day: 'numeric', month: 'short' })
                 : '';
 
               return (
@@ -692,7 +696,7 @@ const ModernCalendarView = ({
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
             {kurulDaysOverview.map((item, idx) => {
               const formattedDate = item.date
-                ? new Date(item.date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
+                ? new Date(item.date).toLocaleDateString(dateLocale, { day: 'numeric', month: 'short' })
                 : '';
 
               return (
@@ -752,7 +756,7 @@ const ModernCalendarView = ({
           ) : (
             groupedAgendaEvents.map((group, gIdx) => {
               const formattedDate = group.date
-                ? new Date(group.date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
+                ? new Date(group.date).toLocaleDateString(dateLocale, { day: 'numeric', month: 'long', year: 'numeric' })
                 : '';
 
               return (
@@ -916,7 +920,7 @@ const ModernCalendarView = ({
                   {selectedEventModal.day}
                   {selectedEventModal.date && (
                     <span className="block text-[11px] font-mono text-zinc-400">
-                      {new Date(selectedEventModal.date).toLocaleDateString('tr-TR')}
+                      {new Date(selectedEventModal.date).toLocaleDateString(dateLocale)}
                     </span>
                   )}
                 </div>
@@ -958,6 +962,7 @@ const ModernCalendarView = ({
       )}
 
     </div>
+    </TranslateTree>
   );
 };
 

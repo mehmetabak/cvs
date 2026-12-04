@@ -48,3 +48,38 @@ test('renders header, preset kurullar and switches to exam analytics view', () =
   fireEvent.click(agendaBtn);
 });
 
+test('switches the schedule interface between Turkish and English', () => {
+  render(<App />);
+
+  fireEvent.click(screen.getByRole('button', { name: 'English' }));
+
+  expect(screen.getByText('Course Schedule')).toBeInTheDocument();
+  expect(screen.getByText('Schedule & Calendar')).toBeInTheDocument();
+  expect(screen.getByText('Interactive Medical Calendar')).toBeInTheDocument();
+  expect(document.documentElement.lang).toBe('en');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Exam & Course Analysis' }));
+  expect(screen.getByText(/Theory question distribution/)).toBeInTheDocument();
+  expect(screen.getByText('Estimated grade simulator')).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Turkish' }));
+  expect(screen.getByText('Ders Programı')).toBeInTheDocument();
+  expect(document.documentElement.lang).toBe('tr');
+});
+
+test('accepts a dropped Excel schedule', () => {
+  render(<App />);
+  fireEvent.click(screen.getByText('Excel (.xlsx)'));
+
+  const uploadLabel = screen.getByText(/Tıklayın veya dosyayı buraya bırakın/i).closest('label');
+  const file = new File(['workbook'], 'schedule.xlsx', {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  });
+  const dataTransfer = { files: [file], types: ['Files'] };
+
+  fireEvent.dragEnter(uploadLabel, { dataTransfer });
+  fireEvent.drop(uploadLabel, { dataTransfer });
+
+  expect(screen.getByText(/schedule\.xlsx/i)).toBeInTheDocument();
+});
+
