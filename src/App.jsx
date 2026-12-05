@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Calendar, Upload, BookOpen, 
   CheckCircle2, AlertTriangle, HelpCircle, 
-  Sparkles, Layers, FileSpreadsheet, FileText, 
+  Layers, FileSpreadsheet, FileText,
   Bell, ChevronRight, X, Info, Trash2, RefreshCw, BarChart3
 } from 'lucide-react';
 import * as XLSX from '@e965/xlsx';
@@ -271,125 +271,81 @@ const ScheduleToCalendar = () => {
       <div className="max-w-7xl mx-auto space-y-6">
 
         {/* --- ÜST BAŞLIK & REHBER BUTONU --- */}
-        <header className="relative flex flex-col md:flex-row items-center justify-between gap-6 border-b border-zinc-800/80 pb-6">
-          <div className="space-y-2.5 text-center md:text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs">
-              <span className="w-2 h-2 rounded-full bg-amber-400"></span>
-              <span className="font-bold text-zinc-100 tracking-wide">İzmir Bakırçay Üniversitesi</span>
-              <span className="text-zinc-600 font-light">•</span>
-              <span className="text-zinc-300 font-medium">Tıp Fakültesi</span>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-amber-400 border border-zinc-700 font-semibold">
-                Dönem 2 / 2026–2027
-              </span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white flex items-center justify-center md:justify-start gap-2.5">
-              <span>Ders Programı</span>
-              <span className="text-zinc-600 font-light">/</span>
-              <span className="text-amber-400">Eksiksiz Takvim (.ics)</span>
+        <header className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 border-b border-zinc-800/80 pb-5">
+          <div className="space-y-2">
+            <p className="text-xs font-medium text-zinc-400">
+              İzmir Bakırçay Üniversitesi <span className="px-1 text-zinc-600">/</span> Tıp Fakültesi
+              <span className="px-2 text-zinc-600">·</span>
+              <span>Dönem 2 · 2026–2027</span>
+            </p>
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+              Ders Programı
             </h1>
-            <p className="text-zinc-400 text-xs sm:text-sm max-w-2xl">
-              10:15, 13:30 ve 16:30 dahil tüm ders saatleri, sınavlar ve pratikler %100 eksiksiz aktarılır.
+            <p className="text-sm text-zinc-400 max-w-2xl">
+              Hazır bir kurul seçin veya PDF ya da Excel programınızı yükleyip takvime aktarın.
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 self-start sm:self-auto">
             <button
               type="button"
               onClick={() => setLanguage(current => current === 'tr' ? 'en' : 'tr')}
-              className="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-semibold transition"
+              className="px-3 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-medium transition"
               aria-label={language === 'tr' ? 'English' : 'Türkçe'}
             >
               {language === 'tr' ? 'English' : 'Türkçe'}
             </button>
             <button
               onClick={() => setShowHelpModal(true)}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-semibold transition"
+              className="flex items-center gap-2 px-3 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-medium transition"
             >
-              <HelpCircle size={15} className="text-amber-400" />
+              <HelpCircle size={15} className="text-zinc-400" />
               <span>Takvime Nasıl Eklenir?</span>
             </button>
           </div>
         </header>
 
         {/* --- ANA BÖLÜM / GÖRÜNÜM SEÇİMİ (TAKVİM & SINAV ANALİZİ) --- */}
-        <div className="flex items-center justify-center">
-          <div className="inline-flex p-1 bg-zinc-900 rounded-xl border border-zinc-800 max-w-md w-full">
+        <div className="flex items-center">
+          <div className="inline-flex p-1 bg-zinc-900 rounded-lg border border-zinc-800 max-w-sm w-full">
             <button
               onClick={() => setActiveView('calendar')}
-              className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 sm:px-4 rounded-lg text-xs sm:text-sm font-bold transition-all ${
+              aria-pressed={activeView === 'calendar'}
+              className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md text-xs sm:text-sm font-medium transition-colors ${
                 activeView === 'calendar'
-                  ? 'bg-amber-400 text-zinc-950 shadow-sm'
+                  ? 'bg-zinc-800 text-white'
                   : 'text-zinc-400 hover:text-zinc-200'
               }`}
             >
               <Calendar size={15} />
-              <span>Program & Takvim</span>
+              <span>Takvim</span>
             </button>
             <button
               onClick={() => setActiveView('analytics')}
-              className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 sm:px-4 rounded-lg text-xs sm:text-sm font-bold transition-all ${
+              aria-pressed={activeView === 'analytics'}
+              className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md text-xs sm:text-sm font-medium transition-colors ${
                 activeView === 'analytics'
-                  ? 'bg-amber-400 text-zinc-950 shadow-sm'
+                  ? 'bg-zinc-800 text-white'
                   : 'text-zinc-400 hover:text-zinc-200'
               }`}
             >
               <BarChart3 size={15} />
-              <span>Sınav & Ders Oran Analizi</span>
+              <span>Sınav analizi</span>
             </button>
           </div>
         </div>
 
-        {/* --- MOD SEÇİM SEKMELERİ (3 MOD) --- */}
-        <nav aria-label="Program Kaynağı Seçimi" className="flex flex-wrap gap-2 p-1 bg-zinc-900 rounded-xl border border-zinc-800 max-w-2xl mx-auto">
-          <button
-            onClick={() => { setActiveMode('preset'); setError(''); }}
-            className={`flex-1 min-w-[160px] flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-lg text-xs sm:text-sm font-semibold tab-transition ${
-              activeMode === 'preset'
-                ? 'bg-zinc-800 text-amber-400 border border-amber-500/40 shadow-sm'
-                : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-850'
-            }`}
-          >
-            <Sparkles size={15} className={activeMode === 'preset' ? 'text-amber-400' : 'text-zinc-500'} />
-            <span>2026-2027 Kurulları</span>
-            <span className="px-1.5 py-0.2 text-[10px] font-mono uppercase font-bold rounded bg-zinc-700/80 text-zinc-300">Tam</span>
-          </button>
-
-          <button
-            onClick={() => { setActiveMode('pdf'); setError(''); }}
-            className={`flex-1 min-w-[140px] flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-lg text-xs sm:text-sm font-semibold tab-transition ${
-              activeMode === 'pdf'
-                ? 'bg-zinc-800 text-amber-400 border border-amber-500/40 shadow-sm'
-                : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-850'
-            }`}
-          >
-            <FileText size={15} className={activeMode === 'pdf' ? 'text-amber-400' : 'text-zinc-500'} />
-            <span>PDF Yükle</span>
-            <span className="px-1.5 py-0.2 text-[10px] font-mono uppercase font-bold rounded bg-zinc-700/80 text-zinc-300">Yeni</span>
-          </button>
-
-          <button
-            onClick={() => { setActiveMode('excel'); setError(''); }}
-            className={`flex-1 min-w-[140px] flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-lg text-xs sm:text-sm font-semibold tab-transition ${
-              activeMode === 'excel'
-                ? 'bg-zinc-800 text-amber-400 border border-amber-500/40 shadow-sm'
-                : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-850'
-            }`}
-          >
-            <FileSpreadsheet size={15} className={activeMode === 'excel' ? 'text-amber-400' : 'text-zinc-500'} />
-            <span>Excel (.xlsx)</span>
-          </button>
-        </nav>
-
         {/* --- KURUL HIZLI SEÇİMİ (ANALİTİK MODUNDA DA ERİŞİLEBİLİR) --- */}
         {activeView === 'analytics' && activeMode === 'preset' && (
-          <div className="flex flex-wrap items-center justify-center gap-2 max-w-4xl mx-auto p-1.5 rounded-xl bg-zinc-900 border border-zinc-800">
+          <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-lg bg-zinc-900 border border-zinc-800">
             {BAKIRCAY_KURULLAR_2026_2027.map(k => (
               <button
                 key={k.id}
                 onClick={() => setSelectedPresetId(k.id)}
+                aria-pressed={selectedPresetId === k.id}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border ${
                   selectedPresetId === k.id
-                    ? 'bg-amber-400 text-zinc-950 border-amber-400 font-bold shadow-sm'
+                    ? 'bg-zinc-800 text-white border-zinc-600'
                     : 'bg-zinc-800/80 text-zinc-400 border-zinc-700/80 hover:bg-zinc-800 hover:text-zinc-200'
                 }`}
               >
@@ -411,14 +367,48 @@ const ScheduleToCalendar = () => {
               <div className="flex items-center justify-between">
                 <h2 className="text-base font-bold text-white flex items-center gap-2">
                   <div className="w-6 h-6 rounded-md bg-zinc-800 text-amber-400 border border-zinc-700 flex items-center justify-center text-xs font-bold">1</div>
-                  <span>{activeMode === 'preset' ? 'Kurul Seçimi' : activeMode === 'pdf' ? 'PDF Programı Seç' : 'Excel Dosyası Seç'}</span>
+                  <span>Program kaynağı</span>
                 </h2>
                 {activeMode === 'preset' && (
-                  <span className="text-xs text-zinc-300 font-medium bg-zinc-800 border border-zinc-700 px-2 py-0.5 rounded-md font-mono">
-                    Dönem 2
-                  </span>
+                  <span className="text-xs text-zinc-400">2026–2027</span>
                 )}
               </div>
+
+              <nav aria-label="Program kaynağı" className="grid grid-cols-1 sm:grid-cols-3 gap-1 p-1 rounded-lg bg-zinc-950 border border-zinc-800">
+                <button
+                  type="button"
+                  onClick={() => { setActiveMode('preset'); setError(''); }}
+                  aria-pressed={activeMode === 'preset'}
+                  className={`flex items-center justify-center gap-2 py-2 px-2 rounded-md text-xs font-medium transition-colors ${
+                    activeMode === 'preset' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'
+                  }`}
+                >
+                  <Calendar size={14} />
+                  <span>Kurullar</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setActiveMode('pdf'); setError(''); }}
+                  aria-pressed={activeMode === 'pdf'}
+                  className={`flex items-center justify-center gap-2 py-2 px-2 rounded-md text-xs font-medium transition-colors ${
+                    activeMode === 'pdf' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'
+                  }`}
+                >
+                  <FileText size={14} />
+                  <span>PDF yükle</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setActiveMode('excel'); setError(''); }}
+                  aria-pressed={activeMode === 'excel'}
+                  className={`flex items-center justify-center gap-2 py-2 px-2 rounded-md text-xs font-medium transition-colors ${
+                    activeMode === 'excel' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'
+                  }`}
+                >
+                  <FileSpreadsheet size={14} />
+                  <span>Excel</span>
+                </button>
+              </nav>
 
               {/* MOD 1: HAZIR KURULLAR */}
               {activeMode === 'preset' && (
@@ -441,7 +431,7 @@ const ScheduleToCalendar = () => {
                             {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>}
                           </div>
                           <div className="text-[11px] text-zinc-400 flex items-center gap-2 flex-wrap">
-                            <span>📅 {kurul.startDate} – {kurul.endDate}</span>
+                            <span>{kurul.startDate} – {kurul.endDate}</span>
                             <span>•</span>
                             <span className="text-amber-400 font-mono font-medium">{kurul.eventCount} Ders</span>
                           </div>
@@ -496,7 +486,7 @@ const ScheduleToCalendar = () => {
                     >
                       <Upload size={24} className="text-amber-400" />
                       <span className="font-medium text-xs sm:text-sm">
-                        {uploadedFile ? `✅ ${uploadedFile.name}` : activeMode === 'pdf' ? 'Ders programı PDF dosyasını seçin' : 'Excel (.xlsx) dosyasını seçin'}
+                        {uploadedFile ? uploadedFile.name : activeMode === 'pdf' ? 'Ders programı PDF dosyasını seçin' : 'Excel (.xlsx) dosyasını seçin'}
                       </span>
                       <span className="text-[11px] text-zinc-500">Tıklayın veya dosyayı buraya bırakın</span>
                     </label>
@@ -632,11 +622,11 @@ const ScheduleToCalendar = () => {
               )}
             </div>
 
-            {/* ADIM 2: AKILLI FİLTRELER */}
+            {/* ADIM 2: FİLTRELER */}
             <div className="glass-panel rounded-xl p-5 space-y-4">
               <h2 className="text-base font-bold text-white flex items-center gap-2">
                 <div className="w-6 h-6 rounded-md bg-zinc-800 text-amber-400 border border-zinc-700 flex items-center justify-center text-xs font-bold">2</div>
-                <span>Akıllı Takvim Filtreleri</span>
+                <span>Filtreler</span>
               </h2>
 
               <div className="space-y-3.5">
@@ -729,7 +719,7 @@ const ScheduleToCalendar = () => {
             <div className="glass-panel rounded-xl p-5 space-y-3.5">
               <h2 className="text-base font-bold text-white flex items-center gap-2">
                 <div className="w-6 h-6 rounded-md bg-zinc-800 text-amber-400 border border-zinc-700 flex items-center justify-center text-xs font-bold">3</div>
-                <span>Eksiksiz Takvimi İndir (.ics)</span>
+                <span>Takvimi indir</span>
               </h2>
 
               <div className="p-3 rounded-lg bg-zinc-900 border border-zinc-800 space-y-1.5 text-xs">
@@ -738,8 +728,8 @@ const ScheduleToCalendar = () => {
                   <span className="font-semibold text-zinc-200 truncate max-w-[200px]">{currentKurulName}</span>
                 </div>
                 <div className="flex items-center justify-between text-zinc-400">
-                  <span>Aktarılacak Ders:</span>
-                  <span className="font-bold text-amber-400 font-mono">{filteredEvents.length} Ders Saati</span>
+                  <span>Etkinlik sayısı:</span>
+                  <span className="font-semibold text-zinc-200 font-mono">{filteredEvents.length}</span>
                 </div>
                 <div className="flex items-center justify-between text-zinc-400">
                   <span>Seçili Grup:</span>
@@ -750,10 +740,10 @@ const ScheduleToCalendar = () => {
               <button
                 onClick={handleDownloadICS}
                 disabled={filteredEvents.length === 0}
-                className="w-full bg-amber-400 hover:bg-amber-300 disabled:bg-zinc-800 disabled:text-zinc-600 disabled:cursor-not-allowed text-zinc-950 font-black py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm text-sm"
+                className="w-full bg-amber-400 hover:bg-amber-300 disabled:bg-zinc-800 disabled:text-zinc-600 disabled:cursor-not-allowed text-zinc-950 font-semibold py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm"
               >
                 <Calendar size={18} />
-                <span>Eksiksiz Takvimi İndir (.ics)</span>
+                <span>Takvimi indir (.ics)</span>
               </button>
 
               <div className="pt-2 border-t border-zinc-800 flex items-center justify-between">
@@ -819,7 +809,7 @@ const ScheduleToCalendar = () => {
                     <li>Sol menüde <b>"Diğer Takvimler"</b> veya <b>"Takvimlerim"</b> altında eklediğiniz takvimi bulun.</li>
                     <li>Üzerine gelip <b>üç noktaya (⋮)</b> tıklayın → <b>Ayarlar ve Paylaşım</b> seçeneğini seçin.</li>
                     <li>En alta kaydırıp <b>"Takvimi Sil"</b> butonuna basın. Tüm eski dersler anında silinir!</li>
-                    <li>Ardından ana sayfadaki sarı <b>"Eksiksiz Takvimi İndir (.ics)"</b> butonuna basıp yeni dosyayı yükleyin.</li>
+                    <li>Ardından ana sayfadaki <b>"Takvimi indir (.ics)"</b> butonuna basıp yeni dosyayı yükleyin.</li>
                   </ol>
                 </div>
 
@@ -855,7 +845,7 @@ const ScheduleToCalendar = () => {
                   className="w-full sm:flex-1 bg-amber-400 hover:bg-amber-300 text-zinc-950 font-bold py-2.5 px-4 rounded-lg transition flex items-center justify-center gap-2 text-xs"
                 >
                   <Calendar size={15} />
-                  <span>Yeni Eksiksiz Takvimi İndir (.ics)</span>
+                  <span>Yeni takvimi indir (.ics)</span>
                 </button>
                 <button
                   onClick={() => setShowCleanupModal(false)}

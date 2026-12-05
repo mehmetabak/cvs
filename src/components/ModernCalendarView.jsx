@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Columns, Clock, CalendarDays, ListFilter, 
   ChevronLeft, ChevronRight, Search, User, 
-  BookOpen, X, Sparkles, 
+  BookOpen, X, Info,
   Calendar as CalendarIcon
 } from 'lucide-react';
 import { extractDepartmentName, isDemoEvent } from '../utils/examAnalytics';
@@ -201,7 +201,7 @@ const ModernCalendarView = ({
           <div>
             <div className="text-xs font-semibold uppercase tracking-wider text-amber-400 font-mono flex items-center gap-1.5">
               <CalendarIcon size={13} />
-              <span>Etkileşimli Tıp Takvimi</span>
+              <span>Takvim önizlemesi</span>
             </div>
             <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
               {kurulName}
@@ -343,16 +343,16 @@ const ModernCalendarView = ({
         {stats && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-zinc-800">
             <div className="py-1.5 px-3 rounded-lg bg-zinc-900 border border-zinc-800 text-center">
-              <div className="text-[10px] uppercase tracking-wider text-zinc-500 font-semibold font-mono">Toplam Ders</div>
-              <div className="text-sm font-bold text-white font-mono">{stats.total}s</div>
+              <div className="text-[10px] uppercase tracking-wider text-zinc-500 font-semibold font-mono">Toplam Etkinlik</div>
+              <div className="text-sm font-semibold text-white font-mono">{stats.total}</div>
             </div>
             <div className="py-1.5 px-3 rounded-lg bg-zinc-900 border border-zinc-800 text-center">
-              <div className="text-[10px] uppercase tracking-wider text-amber-400 font-semibold font-mono">Teorik (T)</div>
-              <div className="text-sm font-bold text-amber-400 font-mono">{stats.teorik}s</div>
+              <div className="text-[10px] uppercase tracking-wider text-amber-400 font-semibold font-mono">Teorik</div>
+              <div className="text-sm font-semibold text-amber-400 font-mono">{stats.teorik}</div>
             </div>
             <div className="py-1.5 px-3 rounded-lg bg-zinc-900 border border-zinc-800 text-center">
-              <div className="text-[10px] uppercase tracking-wider text-emerald-400 font-semibold font-mono">Pratik (U)</div>
-              <div className="text-sm font-bold text-emerald-400 font-mono">{stats.pratik}s</div>
+              <div className="text-[10px] uppercase tracking-wider text-emerald-400 font-semibold font-mono">Pratik</div>
+              <div className="text-sm font-semibold text-emerald-400 font-mono">{stats.pratik}</div>
             </div>
             <div className="py-1.5 px-3 rounded-lg bg-zinc-900 border border-zinc-800 text-center">
               <div className="text-[10px] uppercase tracking-wider text-rose-400 font-semibold font-mono">Sınavlar</div>
@@ -943,7 +943,7 @@ const ModernCalendarView = ({
             {/* Takvim Formatı Önizlemesi */}
             <div className="p-3 rounded-lg bg-zinc-950 border border-zinc-800 text-xs text-zinc-300 space-y-1">
               <span className="font-semibold text-amber-400 flex items-center gap-1.5 font-mono text-[11px]">
-                <Sparkles size={12} />
+                <Info size={12} />
                 <span>Takvim Etkinlik Başlığı:</span>
               </span>
               <p className="font-mono text-[11px] text-zinc-200 bg-zinc-900 p-2 rounded border border-zinc-800 break-words">
