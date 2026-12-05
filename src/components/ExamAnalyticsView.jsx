@@ -3,7 +3,7 @@ import {
   PieChart, Sliders, Calculator, Layers, 
   BookOpen, Target, Settings2, RefreshCw, Info, Check, X, Percent,
   TrendingUp, Award, Zap, ShieldAlert, BarChart2,
-  Calendar, Clock, Bot, Sparkles
+  Calendar, Clock
 } from 'lucide-react';
 import { 
   computeDepartmentStats, 
@@ -69,7 +69,7 @@ const ExamAnalyticsView = ({ events = [], kurulName = 'Kurul Programı', languag
     return computeWeeklyWorkload(events);
   }, [events]);
 
-  // Yapay Zekâ Destekli Somut Tıp Strateji Değerlendirmeleri (No AI Slop)
+  // Calculate study insights from the selected curriculum and exam weights.
   const strategicInsights = useMemo(() => {
     return computeStrategicMedicalInsights(examResult, weeklyWorkload, kurulName);
   }, [examResult, weeklyWorkload, kurulName]);
@@ -162,9 +162,6 @@ const ExamAnalyticsView = ({ events = [], kurulName = 'Kurul Programı', languag
           <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-400 font-mono">
             <Target size={14} />
             <span>Komite & Sınav Ağırlık Analizi</span>
-            <span className="px-2 py-0.5 rounded bg-zinc-800 text-amber-400 text-[10px] font-bold border border-zinc-700 flex items-center gap-1">
-              <Bot size={11} /> AI Destekli
-            </span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black text-white">
             {kurulName} — Sınav Soru, Ağırlık & Müfredat Analizi
@@ -447,7 +444,7 @@ const ExamAnalyticsView = ({ events = [], kurulName = 'Kurul Programı', languag
 
                   {isAutoWeight && (
                     <div className="p-2.5 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-300 flex items-start gap-2">
-                      <Sparkles size={13} className="text-amber-400 flex-shrink-0 mt-0.5" />
+                      <Info size={13} className="text-amber-400 flex-shrink-0 mt-0.5" />
                       <span>
                         <b>Otomatik Oran Aktif:</b> Sınava dahil {autoWeights.totalTheory} saat teorik ve {autoWeights.totalPractice} saat pratik dersinden oranlandı (%{autoWeights.theoryWeight} T / %{autoWeights.practiceWeight} P).
                       </span>
@@ -928,22 +925,21 @@ const ExamAnalyticsView = ({ events = [], kurulName = 'Kurul Programı', languag
 
       </div>
 
-      {/* --- YAPAY ZEKÂ DESTEKLİ KURUL DEĞERLENDİRMESİ & STRATEJİK ÖNERİLER (SADE & SOMUT) --- */}
+      {/* --- KURUL DEĞERLENDİRMESİ & ÇALIŞMA ÖNERİLERİ --- */}
       {strategicInsights && (
         <div className="p-5 sm:p-6 rounded-xl glass-panel space-y-4">
-          {/* AI Başlık ve Şeffaf Doğrulama Bilgisi */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-zinc-800">
             <div className="space-y-1">
               <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-400 font-mono">
-                <Bot size={15} />
-                <span>🤖 Yapay Zekâ Destekli Kurul Analizi (Müfredat Verisi Tabanlı)</span>
+                <Target size={14} />
+                <span>Kurul analizi</span>
               </div>
               <h3 className="text-base sm:text-lg font-bold text-white">
-                {kurulName} — Stratejik Sınav & Çalışma Değerlendirmesi
+                {kurulName} — Sınav ve çalışma değerlendirmesi
               </h3>
             </div>
-            <div className="text-left sm:text-right text-[11px] text-zinc-500 max-w-xs">
-              Bu analizler; ders saati oranları, soru payları ve komite baraj kuralı algoritmaları kullanılarak yapay zekâ tarafından oluşturulmuştur.
+            <div className="text-left sm:text-right text-[11px] text-zinc-400 max-w-xs">
+              Tahminler müfredat ve sınav ağırlıklarından hesaplanır; resmi soru dağılımı değildir.
             </div>
           </div>
 

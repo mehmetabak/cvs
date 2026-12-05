@@ -1,16 +1,19 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import App from './App';
 
-test('renders header, preset kurullar and switches to exam analytics view', () => {
+test('renders schedule sources and switches between calendar and exam analytics', () => {
   render(<App />);
   const titleElements = screen.getAllByText(/Ders Programı/i);
   expect(titleElements.length).toBeGreaterThan(0);
 
-  const presetTab = screen.getByText(/2026-2027 Kurulları/i);
-  expect(presetTab).toBeInTheDocument();
+  const sourceNav = screen.getByRole('navigation', { name: 'Program kaynağı' });
+  expect(sourceNav).toBeInTheDocument();
+  expect(within(sourceNav).getByRole('button', { name: 'Kurullar' })).toBeInTheDocument();
+  expect(within(sourceNav).getByRole('button', { name: 'PDF yükle' })).toBeInTheDocument();
+  expect(within(sourceNav).getByRole('button', { name: 'Excel' })).toBeInTheDocument();
 
   // Test switching to Exam Analytics view
-  const analyticsTab = screen.getByText(/Sınav & Ders Oran Analizi/i);
+  const analyticsTab = screen.getByRole('button', { name: 'Sınav analizi' });
   expect(analyticsTab).toBeInTheDocument();
 
   fireEvent.click(analyticsTab);
@@ -22,11 +25,11 @@ test('renders header, preset kurullar and switches to exam analytics view', () =
   expect(screen.getAllByText(/Anatomi/i).length).toBeGreaterThan(0);
 
   // Switch back to Calendar View
-  const calendarTab = screen.getByText(/Program & Takvim/i);
+  const calendarTab = screen.getByRole('button', { name: 'Takvim' });
   fireEvent.click(calendarTab);
 
   // Check ModernCalendarView elements
-  expect(screen.getByText(/Etkileşimli Tıp Takvimi/i)).toBeInTheDocument();
+  expect(screen.getByText(/Takvim önizlemesi/i)).toBeInTheDocument();
   expect(screen.getByTitle(/Haftalık Ders Tablosu/i)).toBeInTheDocument();
   expect(screen.getByTitle(/Günlük Zaman Çizelgesi/i)).toBeInTheDocument();
   expect(screen.getByTitle(/Kurul Matrisi/i)).toBeInTheDocument();
@@ -54,11 +57,11 @@ test('switches the schedule interface between Turkish and English', () => {
   fireEvent.click(screen.getByRole('button', { name: 'English' }));
 
   expect(screen.getByText('Course Schedule')).toBeInTheDocument();
-  expect(screen.getByText('Schedule & Calendar')).toBeInTheDocument();
-  expect(screen.getByText('Interactive Medical Calendar')).toBeInTheDocument();
+  expect(screen.getByText('Calendar')).toBeInTheDocument();
+  expect(screen.getByText('Calendar preview')).toBeInTheDocument();
   expect(document.documentElement.lang).toBe('en');
 
-  fireEvent.click(screen.getByRole('button', { name: 'Exam & Course Analysis' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Exam analysis' }));
   expect(screen.getByText(/Theory question distribution/)).toBeInTheDocument();
   expect(screen.getByText('Estimated grade simulator')).toBeInTheDocument();
 
@@ -69,7 +72,7 @@ test('switches the schedule interface between Turkish and English', () => {
 
 test('accepts a dropped Excel schedule', () => {
   render(<App />);
-  fireEvent.click(screen.getByText('Excel (.xlsx)'));
+  fireEvent.click(screen.getByRole('button', { name: 'Excel' }));
 
   const uploadLabel = screen.getByText(/Tıklayın veya dosyayı buraya bırakın/i).closest('label');
   const file = new File(['workbook'], 'schedule.xlsx', {
